@@ -7,6 +7,9 @@ data/app-state.json
 # Local server helpers are fine to keep locally, but not needed on GitHub Pages.
 __pycache__/
 
+# Ignore accidentally nested GitHub Desktop repository.
+eiken-quest-grade2/
+
 # Source PDFs and official audio are excluded from the public Pages repo.
 # The app uses generated-grade2-official-data.js and assets/ for published practice.
 materials/
