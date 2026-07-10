@@ -1,0 +1,16 @@
+.DS_Store
+*.log
+
+# Local progress / private state
+data/app-state.json
+
+# Local server helpers are fine to keep locally, but not needed on GitHub Pages.
+__pycache__/
+
+# Source PDFs and official audio are excluded from the public Pages repo.
+# The app uses generated-grade2-official-data.js and assets/ for published practice.
+materials/
+materials-grade2/
+materials-grade2-official/
+materials-grade2-phrases/
+materials-grade2-sdgs/

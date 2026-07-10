@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="SDGs Quest">
+  <defs>
+    <linearGradient id="book" x1="22" y1="80" x2="106" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff7ed"/>
+      <stop offset="1" stop-color="#fed7aa"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="58" fill="#ffffff"/>
+  <g transform="translate(64 64)">
+    <path d="M0,-56 A56,56 0 0,1 21.4,-51.7 L13.7,-33.1 A36,36 0 0,0 0,-36 Z" fill="#e5243b"/>
+    <path d="M21.4,-51.7 A56,56 0 0,1 39.6,-39.6 L25.5,-25.5 A36,36 0 0,0 13.7,-33.1 Z" fill="#dda63a"/>
+    <path d="M39.6,-39.6 A56,56 0 0,1 51.7,-21.4 L33.1,-13.7 A36,36 0 0,0 25.5,-25.5 Z" fill="#4c9f38"/>
+    <path d="M51.7,-21.4 A56,56 0 0,1 56,0 L36,0 A36,36 0 0,0 33.1,-13.7 Z" fill="#c5192d"/>
+    <path d="M56,0 A56,56 0 0,1 51.7,21.4 L33.1,13.7 A36,36 0 0,0 36,0 Z" fill="#ff3a21"/>
+    <path d="M51.7,21.4 A56,56 0 0,1 39.6,39.6 L25.5,25.5 A36,36 0 0,0 33.1,13.7 Z" fill="#26bde2"/>
+    <path d="M39.6,39.6 A56,56 0 0,1 21.4,51.7 L13.7,33.1 A36,36 0 0,0 25.5,25.5 Z" fill="#fcc30b"/>
+    <path d="M21.4,51.7 A56,56 0 0,1 0,56 L0,36 A36,36 0 0,0 13.7,33.1 Z" fill="#a21942"/>
+    <path d="M0,56 A56,56 0 0,1 -21.4,51.7 L-13.7,33.1 A36,36 0 0,0 0,36 Z" fill="#fd6925"/>
+    <path d="M-21.4,51.7 A56,56 0 0,1 -39.6,39.6 L-25.5,25.5 A36,36 0 0,0 -13.7,33.1 Z" fill="#dd1367"/>
+    <path d="M-39.6,39.6 A56,56 0 0,1 -51.7,21.4 L-33.1,13.7 A36,36 0 0,0 -25.5,25.5 Z" fill="#fd9d24"/>
+    <path d="M-51.7,21.4 A56,56 0 0,1 -56,0 L-36,0 A36,36 0 0,0 -33.1,13.7 Z" fill="#bf8b2e"/>
+    <path d="M-56,0 A56,56 0 0,1 -51.7,-21.4 L-33.1,-13.7 A36,36 0 0,0 -36,0 Z" fill="#3f7e44"/>
+    <path d="M-51.7,-21.4 A56,56 0 0,1 -39.6,-39.6 L-25.5,-25.5 A36,36 0 0,0 -33.1,-13.7 Z" fill="#0a97d9"/>
+    <path d="M-39.6,-39.6 A56,56 0 0,1 -21.4,-51.7 L-13.7,-33.1 A36,36 0 0,0 -25.5,-25.5 Z" fill="#56c02b"/>
+    <path d="M-21.4,-51.7 A56,56 0 0,1 0,-56 L0,-36 A36,36 0 0,0 -13.7,-33.1 Z" fill="#00689d"/>
+  </g>
+  <circle cx="64" cy="64" r="33" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="3"/>
+  <path d="M38 64c8 6 16 7 26 3 10-4 17-2 26 4" fill="none" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+  <path d="M45 52c8-5 18-7 30-3 7 2 10 0 15-4" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M26 84c12-5 24-4 38 4 14-8 26-9 38-4v22c-12-5-24-4-38 4-14-8-26-9-38-4z" fill="url(#book)" stroke="#f97316" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M64 88v22" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
+  <text x="64" y="73" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="900" fill="#1d4ed8">SDGs</text>
+</svg>
