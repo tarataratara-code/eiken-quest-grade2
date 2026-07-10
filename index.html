@@ -2429,6 +2429,29 @@ textarea.essay-input:focus {
         </div>
       </div>
       <div class="settings-section">
+        <h3>🔁 進捗バックアップ / 復元</h3>
+        <div class="card card-sm" style="margin-bottom:16px">
+          <p style="font-size:0.88rem;font-weight:750;color:var(--text-2);line-height:1.65;margin-bottom:12px">
+            タブレット・スマホを変える時は、今の進捗をバックアップして、新しい端末で復元できます。
+          </p>
+          <div style="display:grid;gap:10px">
+            <button class="btn btn-purple" onclick="exportProgressBackup()">📤 進捗をバックアップ</button>
+            <textarea id="progress-backup-text" rows="4" placeholder="ここにバックアップ文字列が出ます。別端末へコピーして、下の復元欄に貼り付けます。"
+              style="width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--border);font-size:0.82rem;color:var(--text);background:var(--surface);font-family:ui-monospace,SFMono-Regular,Menlo,monospace"></textarea>
+            <button class="btn btn-ghost" onclick="copyProgressBackup()">📋 バックアップ文字列をコピー</button>
+            <div style="height:1px;background:var(--border);margin:4px 0"></div>
+            <textarea id="progress-restore-text" rows="4" placeholder="別端末でコピーしたバックアップ文字列をここに貼り付けてください。"
+              style="width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--border);font-size:0.82rem;color:var(--text);background:var(--surface);font-family:ui-monospace,SFMono-Regular,Menlo,monospace"></textarea>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <button class="btn btn-purple" onclick="restoreProgressBackup()">📥 貼り付けた進捗を復元</button>
+              <button class="btn btn-ghost" onclick="document.getElementById('progress-backup-file').click()">📁 ファイルから復元</button>
+            </div>
+            <input id="progress-backup-file" type="file" accept="application/json,.json" style="display:none" onchange="restoreProgressBackupFromFile(event)">
+            <div id="progress-backup-status" style="font-size:0.8rem;font-weight:850;color:var(--text-3);line-height:1.5"></div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-section">
         <h3>App Info</h3>
         <div class="card card-sm">
           <p style="font-size:0.9rem;font-weight:600;color:var(--text-2);line-height:1.6;">
@@ -9560,6 +9583,115 @@ function saveState() {
   updateSidebarXP();
   updateReadingLock();
   updateSparkleTicker();
+}
+
+function getProgressBackupPayload() {
+  if (STATE?.daily) calcDailySales();
+  return {
+    app: 'eiken-quest-grade2',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    state: STATE
+  };
+}
+
+function setProgressBackupStatus(message, tone = 'info') {
+  const el = document.getElementById('progress-backup-status');
+  if (!el) return;
+  const color = tone === 'ok' ? '#047857' : tone === 'error' ? '#be123c' : 'var(--text-3)';
+  el.style.color = color;
+  el.textContent = message;
+}
+
+function exportProgressBackup() {
+  const payload = getProgressBackupPayload();
+  const text = JSON.stringify(payload);
+  const box = document.getElementById('progress-backup-text');
+  if (box) box.value = text;
+  try {
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+    const a = document.createElement('a');
+    const date = new Date().toISOString().slice(0,10);
+    a.href = URL.createObjectURL(blob);
+    a.download = `eiken-quest-grade2-backup-${date}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  } catch(e) {}
+  setProgressBackupStatus('バックアップを作成しました。文字列をコピーするか、保存されたJSONファイルを新しい端末で復元してください。', 'ok');
+}
+
+async function copyProgressBackup() {
+  const box = document.getElementById('progress-backup-text');
+  if (box && !box.value) exportProgressBackup();
+  const text = document.getElementById('progress-backup-text')?.value || '';
+  if (!text) {
+    setProgressBackupStatus('先に「進捗をバックアップ」を押してください。', 'error');
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    setProgressBackupStatus('バックアップ文字列をコピーしました。', 'ok');
+  } catch(e) {
+    if (box) {
+      box.focus();
+      box.select();
+    }
+    setProgressBackupStatus('コピーできない場合は、文字列を長押し/選択してコピーしてください。', 'info');
+  }
+}
+
+function parseProgressBackupText(text) {
+  const parsed = JSON.parse(text);
+  const state = parsed?.state || parsed;
+  if (!state || typeof state !== 'object' || !state.progress || !state.daily) {
+    throw new Error('backup format is invalid');
+  }
+  return state;
+}
+
+function applyRestoredProgress(restoredState) {
+  STATE = restoredState;
+  normalizeState({ persist:false });
+  saveState();
+  calculateOverallPercent();
+  renderHome();
+  renderDailyTasks();
+  renderSalesCard();
+  loadCafeSettings();
+  setProgressBackupStatus('進捗を復元しました。Homeに戻ると反映されています。', 'ok');
+  showXPToast('✅ 進捗を復元しました');
+}
+
+function restoreProgressBackup() {
+  const text = document.getElementById('progress-restore-text')?.value.trim();
+  if (!text) {
+    setProgressBackupStatus('復元するバックアップ文字列を貼り付けてください。', 'error');
+    return;
+  }
+  try {
+    applyRestoredProgress(parseProgressBackupText(text));
+  } catch(e) {
+    setProgressBackupStatus('バックアップを読み込めませんでした。文字列が途中で切れていないか確認してください。', 'error');
+  }
+}
+
+function restoreProgressBackupFromFile(event) {
+  const file = event.target?.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      applyRestoredProgress(parseProgressBackupText(String(reader.result || '')));
+      const restoreBox = document.getElementById('progress-restore-text');
+      if (restoreBox) restoreBox.value = String(reader.result || '');
+    } catch(e) {
+      setProgressBackupStatus('ファイルを読み込めませんでした。正しいバックアップJSONを選んでください。', 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
 }
 
 function scheduleSharedStateSave() {
