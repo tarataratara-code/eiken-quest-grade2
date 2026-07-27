@@ -75,6 +75,95 @@ input, textarea { font-family: var(--font-body); }
 a { text-decoration: none; color: inherit; }
 img { max-width: 100%; }
 
+.cloud-sync-bar {
+  margin: 0 0 14px;
+}
+.cloud-sync-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 2px solid #fed7aa;
+  border-radius: 14px;
+  background: linear-gradient(135deg,#fff7ed,#ffffff);
+  box-shadow: var(--shadow-sm);
+}
+.cloud-sync-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.cloud-status-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 99px;
+  background: #fb923c;
+  box-shadow: 0 0 0 4px rgba(251,146,60,0.15);
+  flex: 0 0 auto;
+}
+.cloud-status-dot.synced {
+  background: #10b981;
+  box-shadow: 0 0 0 4px rgba(16,185,129,0.16);
+}
+.cloud-status-dot.syncing {
+  background: #0ea5e9;
+  box-shadow: 0 0 0 4px rgba(14,165,233,0.16);
+}
+.cloud-status-dot.error {
+  background: #f43f5e;
+  box-shadow: 0 0 0 4px rgba(244,63,94,0.16);
+}
+#cloudStatus {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: var(--purple-dk);
+}
+#cloudUser {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--text-3);
+  line-height: 1.35;
+}
+.cloud-sync-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.cloud-sync-actions button {
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+#googleSignIn {
+  background: #16a34a;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(22,163,74,0.22);
+}
+#googleSignIn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+#googleSignOut {
+  background: #fff;
+  color: var(--text-2);
+  border: 1.5px solid #fed7aa;
+}
+@media (max-width: 640px) {
+  .cloud-sync-inner {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .cloud-sync-actions button {
+    width: 100%;
+  }
+}
+
 /* ============================================================
    APP SHELL — DESKTOP SIDEBAR LAYOUT
    ============================================================ */
@@ -2173,6 +2262,21 @@ textarea.essay-input:focus {
   <!-- ========== MAIN CONTENT ========== -->
   <main id="main">
     <div id="connection-banner"></div>
+    <section class="cloud-sync-bar" aria-label="Googleアカウントと学習履歴の同期">
+      <div class="cloud-sync-inner">
+        <div class="cloud-sync-state">
+          <span id="cloudStatusDot" class="cloud-status-dot" aria-hidden="true"></span>
+          <div>
+            <strong id="cloudStatus">この端末に保存中</strong>
+            <span id="cloudUser">Googleログインでパソコン・タブレット・スマホを同期できます</span>
+          </div>
+        </div>
+        <div class="cloud-sync-actions">
+          <button id="googleSignIn" type="button">Googleで同期</button>
+          <button id="googleSignOut" type="button" hidden>ログアウト</button>
+        </div>
+      </div>
+    </section>
 
     <!-- ===== HOME ===== -->
     <section id="section-home" class="section active">
@@ -9583,7 +9687,64 @@ function saveState() {
   updateSidebarXP();
   updateReadingLock();
   updateSparkleTicker();
+  if (!globalThis.EIKEN_QUEST_GRADE2_CLOUD_APPLYING) {
+    window.dispatchEvent(new CustomEvent('eiken-quest-grade2-progress-changed'));
+  }
 }
+
+function refreshAfterProgressSync() {
+  calculateOverallPercent();
+  updateSidebarXP();
+  updateReadingLock();
+  updateSparkleTicker();
+  renderHome();
+  renderDailyTasks();
+  renderSalesCard();
+  loadCafeSettings();
+  if (typeof renderDogs === 'function') renderDogs();
+  if (currentSection && currentSection !== 'home') showSection(currentSection);
+}
+
+globalThis.EikenQuestGrade2App = {
+  getProgressSnapshot() {
+    if (STATE?.daily) calcDailySales();
+    return {
+      app: 'eiken-quest-grade2',
+      version: 1,
+      updatedAt: new Date(STATE?._updatedAt || Date.now()).toISOString(),
+      state: STATE
+    };
+  },
+  applyProgressSnapshot(snapshot) {
+    const incoming = snapshot?.state || snapshot;
+    if (!incoming || typeof incoming !== 'object') return false;
+    if (!shouldUseIncomingState(incoming)) return false;
+    globalThis.EIKEN_QUEST_GRADE2_CLOUD_APPLYING = true;
+    try {
+      STATE = incoming;
+      normalizeState({ persist:false });
+      localStorage.setItem('eiken_quest_grade2_v1', JSON.stringify(STATE));
+      refreshAfterProgressSync();
+    } finally {
+      globalThis.EIKEN_QUEST_GRADE2_CLOUD_APPLYING = false;
+    }
+    return true;
+  },
+  forceSaveProgressSnapshot(snapshot) {
+    const incoming = snapshot?.state || snapshot;
+    if (!incoming || typeof incoming !== 'object') return false;
+    globalThis.EIKEN_QUEST_GRADE2_CLOUD_APPLYING = true;
+    try {
+      STATE = incoming;
+      normalizeState({ persist:false });
+      localStorage.setItem('eiken_quest_grade2_v1', JSON.stringify(STATE));
+      refreshAfterProgressSync();
+    } finally {
+      globalThis.EIKEN_QUEST_GRADE2_CLOUD_APPLYING = false;
+    }
+    return true;
+  }
+};
 
 function getProgressBackupPayload() {
   if (STATE?.daily) calcDailySales();
@@ -10546,6 +10707,8 @@ function renderVocabCategory() {
 
 </script>
 <script src="generated-grade2-official-data.js"></script>
+<script src="firebase-config.js?v=20260727-1"></script>
+<script type="module" src="cloud-sync.js?v=20260727-1"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

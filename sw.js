@@ -1,10 +1,12 @@
-const CACHE_NAME = 'dog-cafe-grade2-v1';
+const CACHE_NAME = 'dog-cafe-grade2-v2';
 
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './generated-grade2-official-data.js',
+  './firebase-config.js',
+  './cloud-sync.js',
   './icons/dog-cafe-icon.svg',
   './icons/dog-cafe-icon-180.png',
   './icons/dog-cafe-icon-192.png',
